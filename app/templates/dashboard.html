@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สรุปค่าใช้จ่าย</title>
+<style>
+  body { font-family: -apple-system, "Thonburi", sans-serif; margin: 0; background: #f7f7f8; color: #111; padding: 16px; }
+  h1 { font-size: 18px; }
+  .card { background: #fff; border-radius: 12px; padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .card .label { font-size: 13px; color: #888; margin-bottom: 6px; }
+  .card .value { font-size: 26px; font-weight: bold; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  th, td { padding: 8px; border-bottom: 1px solid #eee; text-align: left; }
+  th { color: #888; font-weight: normal; }
+</style>
+</head>
+<body>
+  <h1>สรุปค่าใช้จ่ายเดือน {{ month_label }}</h1>
+
+  <div class="card">
+    <div class="label">จำนวนใบเสร็จเดือนนี้</div>
+    <div class="value">{{ count }} ใบ</div>
+  </div>
+
+  <div class="card">
+    <div class="label">ค่าใช้จ่ายเดือนนี้</div>
+    <div class="value">฿{{ "{:,.2f}".format(total) }}</div>
+  </div>
+
+  <div class="card">
+    <div class="label">รายการล่าสุด</div>
+    <table>
+      <thead><tr><th>วันที่</th><th>ร้าน</th><th>ยอด</th></tr></thead>
+      <tbody>
+        {% for r in recent %}
+        <tr><td>{{ r.doc_date }}</td><td>{{ r.vendor_name }}</td><td>{{ r.total }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: 2500px 1686px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 2500px; height: 1686px; overflow: hidden;
+    font-family: "Thonburi", sans-serif;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 40px;
+    width: 2500px; height: 1686px;
+    padding: 56px;
+    background: linear-gradient(135deg, #8FD3B6 0%, #86BEE0 50%, #B0A0E0 100%);
+  }
+  .tile {
+    background: #FFFFFF;
+    border-radius: 44px;
+    overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 22px 44px rgba(40, 60, 80, 0.10);
+  }
+  .icon-img {
+    display: block;
+    width: 330px; height: 330px; object-fit: contain;
+    margin-bottom: 28px;
+  }
+  .label {
+    font-size: 46px; font-weight: bold; color: #fff;
+    padding: 20px 52px; border-radius: 999px; letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .t0 .label { background: #2FB673; }
+  .t1 .label { background: #3E8FD0; }
+  .t2 .label { background: #E0972F; }
+  .t3 .label { background: #8A5AC2; }
+  .t4 .label { background: #D2564F; }
+  .t5 .label { background: #2A9D95; }
+</style>
+</head>
+<body>
+  <div class="grid">
+    {% for tile in tiles %}
+    <div class="tile t{{ loop.index0 }}">
+      <img class="icon-img" src="{{ tile.icon_uri }}" alt="">
+      <div class="label">{{ tile.label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</body>
+</html>

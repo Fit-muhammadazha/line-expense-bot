@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "documenting-code": {
+      "source": "guisiraST/documenting-code",
+      "sourceType": "github",
+      "skillPath": "skills/documenting-code/SKILL.md",
+      "computedHash": "dd6aca771d85c2b12ca73b73d1f963082e2ba284640add4d9583cd1a40459231"
+    }
+  }
+}

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แก้ไขรายจ่าย</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Thonburi", sans-serif; margin: 0; background: #f7f7f8; color: #111; }
+  header { padding: 16px; text-align: center; font-weight: bold; font-size: 18px; background: #fff; border-bottom: 1px solid #eee; }
+  .tabs { display: flex; background: #fff; border-bottom: 1px solid #eee; }
+  .tab { flex: 1; text-align: center; padding: 12px; font-size: 14px; color: #888; cursor: pointer; }
+  .tab.active { color: #06C755; font-weight: bold; border-bottom: 2px solid #06C755; }
+  .panel { display: none; padding: 16px; }
+  .panel.active { display: block; }
+  .field { margin-bottom: 14px; }
+  label { display: block; font-size: 13px; color: #666; margin-bottom: 4px; }
+  input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; background: #fff; }
+  textarea { resize: vertical; min-height: 60px; }
+  .radio-group label { display: flex; align-items: center; font-size: 14px; color: #111; margin-bottom: 8px; }
+  .radio-group input { width: auto; margin-right: 8px; }
+  .receipt-img { max-width: 100%; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 12px; }
+  .attachments { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .attachments a img { width: 70px; height: 70px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd; }
+  .upload-btn { display: inline-block; padding: 10px 14px; border: 1px dashed #999; border-radius: 8px; font-size: 13px; color: #666; cursor: pointer; text-align: center; }
+  .pdf-link { display: block; margin-top: 12px; padding: 12px; background: #eef7ff; border-radius: 8px; text-align: center; color: #0366d6; text-decoration: none; font-size: 14px; }
+  footer { position: sticky; bottom: 0; display: flex; gap: 10px; padding: 14px 16px; background: #fff; border-top: 1px solid #eee; }
+  button { flex: 1; padding: 14px; border-radius: 10px; border: none; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .btn-cancel { background: #eee; color: #333; }
+  .btn-save { background: #06C755; color: #fff; }
+  .saved-msg { background: #e6f9ee; color: #06842f; padding: 10px 16px; font-size: 13px; text-align: center; }
+  .readonly-note { font-size: 12px; color: #999; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>แก้ไขรายจ่าย</header>
+{% if saved %}<div class="saved-msg">✅ บันทึกแล้ว</div>{% endif %}
+
+<div class="tabs">
+  <div class="tab active" data-tab="doc">เอกสารรายจ่าย</div>
+  <div class="tab" data-tab="info">ข้อมูลรายจ่าย</div>
+  <div class="tab" data-tab="items">รายการค่าใช้จ่าย</div>
+</div>
+
+<form method="post" action="/edit/save">
+  <input type="hidden" name="expense_id" value="{{ expense_id }}">
+  <input type="hidden" name="token" value="{{ token }}">
+
+  <div class="panel active" data-panel="doc">
+    <div class="field">
+      <label>ประเภทเอกสาร</label>
+      <select name="doc_type">
+        {% for code, label in doc_types %}
+        <option value="{{ code }}" {% if code == row.doc_type %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <img class="receipt-img" src="/edit/image?expense_id={{ expense_id }}&token={{ token }}" alt="ใบเสร็จ">
+
+    {% if attachment_urls %}
+    <div class="attachments">
+      {% for url in attachment_urls %}
+      <a href="{{ url }}" target="_blank">📎 ไฟล์แนบ {{ loop.index }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <label class="upload-btn">
+      + แนบเอกสารรายจ่าย/หลักฐาน
+      <input type="file" name="attachment" accept="image/*" style="display:none">
+    </label>
+
+    <a class="pdf-link" href="/edit/pdf?expense_id={{ expense_id }}&token={{ token }}" target="_blank">📄 ดูใบแทนใบเสร็จ (PDF)</a>
+  </div>
+
+  <div class="panel" data-panel="info">
+    <div class="field">
+      <label>สถานะการจ่ายเงิน</label>
+      <div class="radio-group">
+        <label><input type="radio" name="status" value="PAID" {% if row.status == "PAID" %}checked{% endif %}> จ่ายแล้ว</label>
+        <label><input type="radio" name="status" value="UNPAID" {% if row.status != "PAID" %}checked{% endif %}> ยังไม่จ่าย ตั้งหนี้ไว้ก่อน</label>
+      </div>
+    </div>
+    <div class="field"><label>วันที่</label><input type="date" name="doc_date" value="{{ row.doc_date }}"></div>
+    <div class="field"><label>ผู้ขาย/ร้านค้า</label><input type="text" name="vendor_name" value="{{ row.vendor_name }}"></div>
+    <div class="field"><label>ที่อยู่ผู้ขาย</label><input type="text" name="vendor_address" value="{{ row.vendor_address }}"></div>
+    <div class="field"><label>เลขผู้เสียภาษี</label><input type="text" name="vendor_tax_id" value="{{ row.vendor_tax_id }}"></div>
+    <div class="field">
+      <label>หมวดหมู่</label>
+      <select name="category">
+        {% for code, label in categories %}
+        <option value="{{ code }}" {% if code == row.category %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field"><label>หมวดหมู่ย่อย</label><input type="text" name="sub_category" value="{{ row.sub_category }}"></div>
+    <div class="field">
+      <label>ประเภทค่าใช้จ่าย</label>
+      <select name="expense_type_broad">
+        <option value="สินค้า" {% if row.expense_type_broad == "สินค้า" %}selected{% endif %}>สินค้า</option>
+        <option value="บริการ" {% if row.expense_type_broad == "บริการ" %}selected{% endif %}>บริการ</option>
+      </select>
+    </div>
+    <div class="field"><label>จำนวนเงินก่อนภาษี</label><input type="number" step="0.01" name="amount_before_vat" value="{{ row.amount_before_vat }}"></div>
+    <div class="field"><label>ภาษีมูลค่าเพิ่ม</label><input type="number" step="0.01" name="vat" value="{{ row.vat }}"></div>
+    <div class="field"><label>ยอดรวม</label><input type="number" step="0.01" name="total" value="{{ row.total }}"></div>
+  </div>
+
+  <div class="panel" data-panel="items">
+    <div class="field">
+      <label>รายละเอียด</label>
+      <textarea name="item_description">{{ row.item_description }}</textarea>
+    </div>
+    <div class="readonly-note">การแก้ไขรายการย่อยทีละชิ้นยังไม่รองรับในเวอร์ชันนี้ — แก้ไขได้เฉพาะสรุปรายละเอียดรวม</div>
+  </div>
+
+  <footer>
+    <button type="button" class="btn-cancel" onclick="history.back()">ยกเลิก</button>
+    <button type="submit" class="btn-save">บันทึก</button>
+  </footer>
+</form>
+
+<form id="upload-form" method="post" action="/edit/upload" enctype="multipart/form-data" style="display:none">
+  <input type="hidden" name="expense_id" value="{{ expense_id }}">
+  <input type="hidden" name="token" value="{{ token }}">
+</form>
+
+<script>
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      tab.classList.add("active");
+      document.querySelector(`.panel[data-panel="${tab.dataset.tab}"]`).classList.add("active");
+    });
+  });
+
+  const fileInput = document.querySelector('input[name="attachment"]');
+  const uploadForm = document.getElementById("upload-form");
+  fileInput.addEventListener("change", () => {
+    if (!fileInput.files.length) return;
+    const dt = new DataTransfer();
+    dt.items.add(fileInput.files[0]);
+    const cloned = fileInput.cloneNode(true);
+    cloned.files = dt.files;
+    uploadForm.appendChild(cloned);
+    uploadForm.requestSubmit();
+  });
+</script>
+</body>
+</html>

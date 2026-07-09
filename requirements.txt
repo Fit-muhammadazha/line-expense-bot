@@ -1,0 +1,17 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+httpx==0.28.1
+requests==2.32.3
+pydantic-settings==2.7.1
+google-genai==2.10.0
+google-api-python-client==2.159.0
+google-auth==2.37.0
+google-auth-oauthlib==1.2.1
+rapidfuzz==3.11.0
+jinja2==3.1.6
+python-multipart==0.0.32
+weasyprint==69.0
+pymupdf==1.28.0
+scalar-fastapi==1.8.2
+pytest==9.1.1
+pytest-mock==3.15.1
