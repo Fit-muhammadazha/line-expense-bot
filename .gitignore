@@ -18,3 +18,10 @@ venv/
 
 # Office lock files
 ~$*.docx
+
+# node deps for the documenting-code skill
+node_modules/
+
+# generated documentation artifacts (regenerate via the documenting-code skill)
+/documentation.docx
+/execution-summary.md
